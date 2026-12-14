@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz de compatibilité en ligne</title>
+<style>
+:root{--bg:#fff5f7;--card:#fff;--tx:#2b1a2e;--mut:#7a6680;--p1:#ff4f81;--p2:#7c4dff;--line:#f0d9e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1020;--card:#2a1b33;--tx:#fbeef5;--mut:#b9a3c2;--line:#4a3358}}
+:root[data-theme="dark"]{--bg:#1a1020;--card:#2a1b33;--tx:#fbeef5;--mut:#b9a3c2;--line:#4a3358}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+h1{font-size:2rem;margin:8px 0;background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-size:3.2rem;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px rgba(124,77,255,.12)}
+p{color:var(--mut);line-height:1.45}
+input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--tx);font-size:1rem}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:999px;padding:13px 28px;font-weight:700;font-size:1rem;margin-top:10px}
+.btn.alt{background:var(--card);color:var(--p2);border:2px solid var(--p2)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:2px solid var(--line);border-radius:14px;padding:13px;margin:8px 0;font-size:1rem}
+.opt:hover{border-color:var(--p1)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p1),var(--p2));transition:width .3s}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--p2);color:#fff;font-size:.8rem;font-weight:700}
+.code{font-size:2.4rem;font-weight:800;letter-spacing:.3em;color:var(--p1)}
+.meter{height:22px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));transition:width 1.6s ease-out}
+.pct{font-size:4rem;font-weight:800;margin:0}
+.row{text-align:left;font-size:.92rem;padding:8px 0;border-top:1px solid var(--line)}
+.ok{color:#1fa971}.ko{color:#e0445a}.err{color:#e0445a;font-weight:600}
+.hl{font-weight:800;font-size:1.25rem;color:var(--p1);border:2px solid var(--p1);animation:pop .7s 1.6s both}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+#hearts span{position:absolute;bottom:-60px;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:.3}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var Q=[
+{q:"Un samedi parfait, c’est…",o:["Grasse mat’ puis séries","Rando ou grand air","Sortie entre amis","Resto et balade en ville"]},
+{q:"Je pars en voyage : je choisis…",o:["Plage et farniente","Ville et musées","Montagne et nature","Road trip improvisé"]},
+{q:"Mon plat réconfort :",o:["Pizza","Pâtes","Burger-frites","Plat de grand-mère"]},
+{q:"Le matin, je suis plutôt…",o:["Tête d’ours, ne me parlez pas","Frais(che) dès le réveil","Il me faut 3 cafés","Je snooze 12 fois"]},
+{q:"Mon super-pouvoir rêvé :",o:["Voler","Voyager dans le temps","Lire dans les pensées","Être invisible"]},
+{q:"En soirée, je suis…",o:["Sur la piste de danse","Dans la cuisine à discuter","Sur le canapé avec le chien/chat","Parti(e) à l’anglaise à 23h"]},
+{q:"Mon plus grand défaut :",o:["Retardataire","Têtu(e)","Trop gourmand(e)","Pas très ordonné(e)"]},
+{q:"Un message reçu, je réponds…",o:["Tout de suite","Dans l’heure","Le lendemain","Jamais, j’ai lu dans ma tête"]},
+{q:"Mon film du dimanche soir :",o:["Comédie","Thriller","Romance","Animation / Disney"]},
+{q:"Si je gagne au loto, je…",o:["Voyage partout","Achète une maison","Investis sagement","Dépense tout en un mois"]},
+{q:"Série : je suis plutôt…",o:["Binge-watching toute la nuit","Un épisode par soir, pas plus","Je regarde en faisant autre chose","Je n’ai jamais fini une série"]},
+{q:"Ma série préférée est plutôt…",o:["Policière / thriller","Comédie / sitcom","Fantastique / SF","Drame / romance"]},
+{q:"Une série où le héros meurt à la fin de la saison 1 :",o:["J’arrête immédiatement","Je pleure puis je continue","Je vais lire les spoilers","Je boycotte les scénaristes"]},
+{q:"Au cinéma, je…",o:["Prends un énorme pop-corn","Préfère regarder chez moi","Choisis toujours le dernier rang","M’endors au bout de 30 minutes"]},
+{q:"Mon genre de film préféré :",o:["Action / aventure","Horreur / frissons","Comédie romantique","Film d’auteur / documentaire"]},
+{q:"Au travail, je suis plutôt…",o:["Ultra organisé(e)","Le roi / la reine du dernier moment","Leader naturel","Discret(e) mais efficace"]},
+{q:"Mon job idéal, c’est…",o:["Stable, avec un bon salaire","Passionnant, même moins payé","Mon propre patron","Pouvoir télétravailler depuis la plage"]},
+{q:"Dans 10 ans, je me vois…",o:["À l’étranger","Dans une maison avec jardin","En ville, bien installé(e)","Je n’en ai aucune idée"]},
+{q:"Pour la vie future, je rêve de…",o:["Une grande famille","Une vie à deux tranquille","Une carrière brillante","Une vie de voyages"]},
+{q:"Pour le mariage, je suis…",o:["Cérémonie de rêve avec tout le monde","Petit comité intime","Direction la mairie puis au resto","Pas fan du mariage"]}
+];
+var N=Q.length,app=document.getElementById("app");
+var db=null,ref=null,unsub=null,D=null,code="",myName="",myId="",tmp=[],qi=0,lastKey="";
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+myId=ls("qid")||Math.random().toString(36).slice(2);ls("qid",myId);
+
+function home(msg){
+ if(unsub){unsub();unsub=null}
+ var h=document.getElementById("hearts");if(h)h.remove();
+ lastKey="";D=null;
+ app.innerHTML='<div class="big">💘</div><h1>Quiz de compatibilité</h1><p>Chacun répond de son côté, quand il veut. Ensuite chacun devine les réponses de l’autre, et on découvre votre %.</p><div class="card"><input id="nm" placeholder="Ton prénom" maxlength="20" value="'+esc(ls("qname")||"")+'"><button class="btn" id="mk">Créer une partie</button><p>ou rejoins celle de ton/ta partenaire :</p><input id="cd" placeholder="Code (4 lettres)" maxlength="4" style="text-transform:uppercase;text-align:center"><button class="btn alt" id="jn">Rejoindre</button></div><p class="err" id="er">'+esc(msg||"")+'</p>';
+ document.getElementById("mk").onclick=function(){
+  var n=document.getElementById("nm").value.trim();if(!n)return err("Entre ton prénom d’abord 😉");
+  if(!db)return err("Le quiz n’est pas configuré (clés Supabase manquantes).");
+  var L="ABCDEFGHJKMNPQRSTUVWXYZ",c="";for(var i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];
+  myName=n;ls("qname",n);code=c;ref=db.doc("games/"+c);
+  ref.set({id1:myId,n1:n,created:Date.now()}).then(function(){ls("qcode",c);listen()},function(){err("Impossible de créer la partie (accès en écriture nécessaire).")});
+ };
+ document.getElementById("jn").onclick=function(){
+  var n=document.getElementById("nm").value.trim(),c=document.getElementById("cd").value.trim().toUpperCase();
+  if(!n||c.length!==4)return err("Prénom et code à 4 lettres, s’il te plaît.");
+  join(n,c);
+ };
+}
+function err(m){document.getElementById("er").textContent=m}
+function join(n,c){
+ if(!db)return home("Le quiz n’est pas configuré (clés Supabase manquantes).");
+ var r=db.doc("games/"+c);
+ r.get().then(function(s){
+  if(!s.exists)return home("Code introuvable. Vérifie-le.");
+  var d=s.data();myName=n;ls("qname",n);code=c;ref=r;
+  if(d.id1===myId||d.id2===myId){ls("qcode",c);return listen()}
+  if(d.id2)return home("Cette partie est déjà complète.");
+  r.update({id2:myId,n2:n}).then(function(){ls("qcode",c);listen()},function(){home("Impossible de rejoindre (accès en écriture nécessaire).")});
+ },function(){home("Impossible de lire la partie.")});
+}
+function listen(){
+ app.innerHTML='<p>Chargement…</p>';
+ unsub=ref.onSnapshot(function(s){if(s.exists){D=s.data();render()}},function(){home("Erreur de connexion.")});
+}
+function role(){return D.id1===myId?1:2}
+
+function render(){
+ var r=role(),o=3-r,no=D["n"+o],ar=D["a"+r],ao=D["a"+o],gr=D["g"+r],go=D["g"+o];
+ if(!no){lastKey="W0";return wait("🔗","Partie "+code,'Envoie ce code à ton/ta partenaire :<div class="code">'+esc(code)+'</div><p>Il/elle doit ouvrir cette même page, entrer son prénom et ce code.</p>')}
+ var key=!ar?"A":!ao?"W1":!gr?"G":!go?"W2":"R";
+ if(key==="A"||key==="G"){
+  if(key!==lastKey){lastKey=key;tmp=[];qi=0;intro(key,r,o)}
+  return;
+ }
+ lastKey=key;
+ if(key==="W1")return wait("⏳","C’est noté ✨","Tes réponses sont enregistrées. En attente que <b>"+esc(no)+"</b> réponde à son tour. Reviens plus tard, la page se mettra à jour toute seule.");
+ if(key==="W2")return wait("🔮","Devinettes envoyées","En attente que <b>"+esc(no)+"</b> devine tes réponses. Le résultat apparaîtra ici !");
+ result();
+}
+function wait(e,t,m){app.innerHTML='<div class="big">'+e+'</div><h1>'+t+'</h1><div class="card"><p style="margin:0">'+m+'</p></div><button class="btn alt" id="lv">Quitter</button>';document.getElementById("lv").onclick=function(){ls("qcode","");home()}}
+function intro(key,r,o){
+ var a=key==="A";
+ app.innerHTML='<div class="big">'+(a?"📝":"🔮")+'</div><h1>'+(a?"À toi de répondre !":"À toi de deviner !")+'</h1><div class="card"><p style="margin:0">'+(a?"Réponds sincèrement, "+esc(D["n"+o])+" devra deviner tes réponses.":"Devine ce que "+esc(D["n"+o])+" a répondu. Pas de triche, hein 😏")+'</p></div><button class="btn" id="ok">C’est parti</button>';
+ document.getElementById("ok").onclick=function(){ask(key,r,o)};
+}
+function ask(key,r,o){
+ var a=key==="A",q=Q[qi],title=a?q.q:"Selon toi, "+esc(D["n"+o])+" a répondu quoi à :<br><b>"+q.q+"</b>";
+ var h='<div class="prog"><i style="width:'+(qi/N*100)+'%"></i></div><p>Question '+(qi+1)+'/'+N+'</p><div class="card"><h3 style="margin:0 0 8px">'+title+'</h3>';
+ q.o.forEach(function(x,i){h+='<button class="opt" data-i="'+i+'">'+x+'</button>'});
+ app.innerHTML=h+'</div>';
+ Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){
+  b.onclick=function(){
+   tmp[qi]=+b.dataset.i;qi++;
+   if(qi<N)return ask(key,r,o);
+   app.innerHTML='<p>Envoi…</p>';
+   var f={};f[(a?"a":"g")+r]=tmp;
+   ref.update(f).catch(function(){home("Échec de l’enregistrement.")});
+  };
+ });
+}
+function score(g,a){var s=0;for(var i=0;i<N;i++)if(g[i]===a[i])s++;return s}
+function result(){
+ var a1=D.a1,a2=D.a2,g1=D.g1,g2=D.g2,n1=esc(D.n1),n2=esc(D.n2);
+ var s1=score(g1,a2),s2=score(g2,a1),pct=Math.round((s1+s2)/(2*N)*100);
+ var v=pct>=85?["🔥","Âmes sœurs !","Vous vous connaissez par cœur."]:pct>=65?["😍","Duo en or","Une belle complicité, bravo."]:pct>=45?["😎","Sur la bonne voie","Encore quelques soirées pour mieux se découvrir."]:pct>=25?["🤔","Mystère mystère","Les opposés s’attirent, paraît-il…"]:["🙈","Plein de surprises","Vous avez tout à découvrir l’un sur l’autre !"];
+ var h='<div class="big">'+v[0]+'</div><h1>'+v[1]+'</h1><p class="pct" id="pct">0%</p><div class="meter"><i id="m"></i></div><p>'+v[2]+'</p>'+(pct>60?'<div class="card hl">Un hlel est obligatoire, sinon t’es mort</div>':'')+(pct>85?'<div class="card hl" style="animation-delay:2.4s">T’inquiète bb je m’occupe de tout et je viens te khtob</div>':'');
+ h+='<div class="card"><b>'+n1+'</b> devine '+n2+' : <b>'+s1+'/'+N+'</b><br><b>'+n2+'</b> devine '+n1+' : <b>'+s2+'/'+N+'</b></div><div class="card" style="text-align:left"><b>Le détail</b>';
+ for(var i=0;i<N;i++){
+  var o=Q[i].o;
+  h+='<div class="row">'+Q[i].q+'<br>'+n1+' : '+o[a1[i]]+' <span class="'+(g2[i]===a1[i]?"ok":"ko")+'">'+(g2[i]===a1[i]?"✔":"✘ ("+n2+" : "+o[g2[i]]+")")+'</span><br>'+n2+' : '+o[a2[i]]+' <span class="'+(g1[i]===a2[i]?"ok":"ko")+'">'+(g1[i]===a2[i]?"✔":"✘ ("+n1+" : "+o[g1[i]]+")")+'</span></div>';
+ }
+ app.innerHTML=h+'</div><button class="btn alt" id="re">Nouvelle partie</button>';
+ document.getElementById("re").onclick=function(){ls("qcode","");home()};
+ setTimeout(function(){var m=document.getElementById("m");if(m)m.style.width=pct+"%"},50);
+ var c=0,iv=setInterval(function(){var p=document.getElementById("pct");if(!p)return clearInterval(iv);c++;p.textContent=Math.min(c,pct)+"%";if(c>=pct)clearInterval(iv)},1600/Math.max(pct,1));
+ if(pct>60&&!document.getElementById("hearts"))setTimeout(function(){if(!document.getElementById("re"))return;var c=document.createElement("div");c.id="hearts";for(var i=0;i<40;i++){var s=document.createElement("span");s.textContent=["❤️","💖","💘","💕"][i%4];s.style.left=Math.random()*100+"%";s.style.animationDuration=(4+Math.random()*4)+"s";s.style.animationDelay=(Math.random()*4)+"s";s.style.fontSize=(18+Math.random()*26)+"px";c.appendChild(s)}document.body.appendChild(c)},1600);
+}
+
+home();
+var SB_URL="https://VOTRE-PROJET.supabase.co";
+var SB_KEY="VOTRE_CLE_ANON";
+function hd(){return {apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"}}
+function chk(r){if(!r.ok)throw new Error("http "+r.status);return r}
+function getGame(c){
+ return fetch(SB_URL+"/rest/v1/games?code=eq."+encodeURIComponent(c)+"&select=data",{headers:hd()}).then(chk).then(function(r){return r.json()}).then(function(rows){
+  return {id:c,exists:rows.length>0,data:function(){return rows.length?rows[0].data:undefined}};
+ });
+}
+function makeDb(){
+ return {doc:function(path){
+  var c=path.split("/")[1];
+  return {
+   get:function(){return getGame(c)},
+   set:function(d){return fetch(SB_URL+"/rest/v1/games",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},hd()),body:JSON.stringify({code:c,data:d})}).then(chk)},
+   update:function(f){return fetch(SB_URL+"/rest/v1/rpc/merge_game",{method:"POST",headers:hd(),body:JSON.stringify({c:c,patch:f})}).then(chk)},
+   onSnapshot:function(next,error){
+    var last="",stop=false;
+    function tick(){
+     getGame(c).then(function(s){
+      if(stop)return;
+      var j=JSON.stringify(s.data());
+      if(j!==last){last=j;next(s)}
+     },function(e){if(!stop&&error&&!last)error(e)});
+    }
+    tick();var iv=setInterval(tick,3000);
+    return function(){stop=true;clearInterval(iv)};
+   }
+  };
+ }};
+}
+if(SB_KEY.indexOf("VOTRE")<0)db=makeDb();
+else home("Le quiz n’est pas encore configuré : ajoute ton URL et ta clé Supabase dans le fichier.");
+(function(){
+ var c=ls("qcode"),n=ls("qname");
+ if(db&&c&&n&&!ref)join(n,c);
+})();
+</script>
+</body>
+</html>
